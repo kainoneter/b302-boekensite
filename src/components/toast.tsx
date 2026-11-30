@@ -13,7 +13,6 @@ type ToastProps = {
   message?: string;
   onClose?: () => void;
   dismissAfter?: number;
-  dismissible?: boolean;
 };
 
 export function Toast({
@@ -22,7 +21,6 @@ export function Toast({
   message,
   onClose,
   dismissAfter,
-  dismissible = true,
 }: ToastProps) {
   const [isExiting, setIsExiting] = useState(false);
   const canClose = Boolean(onClose);
@@ -56,7 +54,7 @@ export function Toast({
       <div className="min-w-0 flex-1 p-3">
         <div className="flex items-start gap-3">
           <h3 className="min-w-0 flex-1 font-bold wrap-break-word">{title}</h3>
-          {dismissible && onClose && (
+          {onClose && (
             <button
               type="button"
               onClick={() => setIsExiting(true)}

@@ -41,7 +41,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           title={notification.title}
           message={notification.message}
           dismissAfter={notification.type === 'error' ? 8000 : 4000}
-          dismissible={notification.type === 'error'}
           onClose={() => setNotification(current => current === notification ? null : current)}
         />
       )}

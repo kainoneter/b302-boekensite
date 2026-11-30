@@ -6,6 +6,7 @@ type EntityCardProps = {
   type: EntityType;
   title: string;
   meta: string;
+  genres?: string;
   onEdit?: () => void;
   onDelete?: () => void;
 };
@@ -14,6 +15,7 @@ export function EntityCard({
   type,
   title,
   meta,
+  genres,
   onEdit,
   onDelete,
 }: EntityCardProps) {
@@ -28,6 +30,7 @@ export function EntityCard({
         <div className="mt-4">
           <h3 className="text-[24px]">{title}</h3>
           <p>{meta}</p>
+          {genres && <p>{genres}</p>}
         </div>
       </div>
       <div className="flex justify-end gap-2 pt-4">

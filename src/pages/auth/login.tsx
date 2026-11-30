@@ -5,7 +5,13 @@ import { Badge } from '../../components/badge'
 import { Button } from '../../components/buttons/button'
 import { Input } from '../../components/input'
 import { Logo } from '../../components/logo'
-import { useState, type SubmitEvent } from 'react'
+import { useForm } from '../../hooks/use-form'
+import { required, email } from '../../forms/rules'
+
+const rules = {
+    email: [required('Vul je e-mailadres in.'), email()],
+    password: [required('Vul je wachtwoord in.')],
+}
 import { useAuth } from '../../auth/context'
 import { useToast } from '../../toast/context'
 
@@ -13,35 +19,19 @@ export function LoginPage() {
     const auth = useAuth();
     const navigate = useNavigate();
     
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-
     const toast = useToast()
-
-    if (!auth) throw new Error('LoginPage requires AuthProvider')
-    const { login } = auth
-
-    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault()
-
-        const formData = new FormData(event.currentTarget)
-        const email = String(formData.get('email'))
-        const password = String(formData.get('password'))
-
-        setLoading(true)
-        setError(null)
-
-        try {
-            await login(email, password)
+    const { formProps, errors, error, isSubmitting: loading } = useForm({
+        rules,
+        onSubmit: async (data) => {
+            if (!auth) throw new Error('LoginPage requires AuthProvider')
+            await auth.login(String(data.get('email')).trim(), String(data.get('password')))
             navigate('/books', {replace: true})
-        } catch {
-            setError('ohnee error')
-
+        },
+        onError: () => {
             toast.error('Inloggen is mislukt.', 'Controleer je e-mailadres en wachtwoord en probeer het opnieuw.')
-        } finally {
-            setLoading(false)
-        }
-    }
+            return 'Controleer je e-mailadres en wachtwoord.'
+        },
+    })
 
     return (
         <main className="grid min-h-dvh bg-canvas md:grid-cols-[55fr_45fr]">
@@ -72,7 +62,7 @@ export function LoginPage() {
                 Inloggen
             </h1>
 
-            <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
+            <form className="mt-5 grid gap-4" {...formProps}>
                 <Input
                 id="login-email"
                 label="E-mailadres"
@@ -80,7 +70,7 @@ export function LoginPage() {
                 type="email"
                 autoComplete="username"
                 placeholder="admin@admin.com"
-                invalid={Boolean(error)}
+                error={errors.email || error || undefined}
                 required
                 />
                 <Input
@@ -89,7 +79,7 @@ export function LoginPage() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
-                invalid={Boolean(error)}
+                error={errors.password}
                 required
                 />
                 <Button type="submit" className="w-full justify-center text-sm" disabled={loading}>
