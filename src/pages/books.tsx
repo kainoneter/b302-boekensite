@@ -1,14 +1,8 @@
-// import type { Book } from '../types/book'
+export function BooksPage() {
 
-// type BookState = 
-//     |    { status: 'loading' }
-//     |    { status: 'error' }
-//     |   {status: 'success'; books: Book[]};
-
-export function BooksPage(){
-    return (
-        <>
-            
-        </>
-    );
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-10">
+      
+    </section>
+  );
 }
